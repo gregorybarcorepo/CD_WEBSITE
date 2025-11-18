@@ -1,0 +1,1116 @@
+<script>
+// ============================================= //
+// BULLETPROOF FORM SYSTEM - GUARANTEED TO LOAD
+// Works on ALL devices, with or without cookies
+// ============================================= //
+
+// ============================================= //
+// STEP 1: DEFINE ALL GLOBAL FUNCTIONS FIRST
+// (Before anything else runs)
+// ============================================= //
+
+window.showWaitingPopup = function() {
+    console.log('🔄 Showing waiting popup...');
+    const popup = document.getElementById('universal-popup');
+    const waiting = document.getElementById('popup-waiting');
+    const success = document.getElementById('popup-success');
+    const error = document.getElementById('popup-error');
+    
+    if (popup && waiting) {
+        waiting.style.display = 'block';
+        if (success) success.style.display = 'none';
+        if (error) error.style.display = 'none';
+        popup.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        console.log('✅ Waiting popup displayed');
+    } else {
+        console.error('❌ Popup elements not found!');
+    }
+};
+
+window.showSuccessPopup = function(title, message) {
+    console.log('✅ Showing success popup...');
+    const waiting = document.getElementById('popup-waiting');
+    const success = document.getElementById('popup-success');
+    const titleEl = document.getElementById('popup-success-title');
+    const messageEl = document.getElementById('popup-success-message');
+    
+    if (waiting && success) {
+        waiting.style.display = 'none';
+        success.style.display = 'block';
+        if (titleEl) titleEl.textContent = title || 'Form Submitted!';
+if (messageEl) messageEl.innerHTML = message || 'Your form has been submitted successfully.';        console.log('✅ Success popup displayed');
+    }
+};
+
+window.showErrorPopup = function(message) {
+    console.log('❌ Showing error popup...');
+    const waiting = document.getElementById('popup-waiting');
+    const error = document.getElementById('popup-error');
+    const messageEl = document.getElementById('popup-error-message');
+    
+    if (waiting && error) {
+        waiting.style.display = 'none';
+        error.style.display = 'block';
+        if (messageEl) messageEl.textContent = message || 'There was an error submitting your form.';
+        console.log('✅ Error popup displayed');
+    }
+};
+
+window.closeUniversalPopup = function() {
+    console.log('🔒 Closing popup...');
+    const popup = document.getElementById('universal-popup');
+    if (popup) {
+        popup.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+};
+
+window.generateFrontendConfirmationNumber = function(clubName, formType) {
+    const date = new Date();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const year = date.getFullYear();
+    const hours = String(date.getHours() % 12 || 12).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    const ampm = date.getHours() >= 12 ? 'PM' : 'AM';
+    
+    const sanitizedClubName = clubName
+        .replace(/[^a-zA-Z0-9\s]/g, '')
+        .replace(/\s+/g, '_')
+        .substring(0, 15)
+        .toUpperCase();
+    
+    // Add form type prefix
+    let prefix = 'CD';
+    if (formType === 'target-order') prefix = 'CD-T';
+    else if (formType === 'amazon-order') prefix = 'CD-A';
+    else if (formType === 'document-submission') prefix = 'CD-D';
+    else if (formType === 'campus-club-space-feedback') prefix = 'CD-F';
+    
+    return `${prefix}-${month}${day}${year}-${hours}${minutes}${seconds}${ampm}-${sanitizedClubName}`;
+};
+
+// ============================================= //
+// STEP 2: CREATE POPUP HTML IMMEDIATELY
+// ============================================= //
+
+function createUniversalPopup() {
+    // Check if popup already exists
+    if (document.getElementById('universal-popup')) {
+        console.log('ℹ️ Popup already exists');
+        return;
+    }
+    
+    console.log('🎨 Creating universal popup...');
+    
+    const popupHTML = `
+        <div id="universal-popup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); z-index: 10000;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; text-align: center; width: 350px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                <div id="popup-waiting" style="display: none;">
+                    <div style="width: 30px; height: 30px; border: 3px solid #f3f3f3; border-top: 3px solid #7d2049; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                    <h3 style="margin: 0 0 10px; color: #7d2049;">Please Wait...</h3>
+                    <p style="margin: 0; color: #666;">Submitting your form. Do not close this page.</p>
+                </div>
+                <div id="popup-success" style="display: none;">
+                    <div style="width: 50px; height: 50px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <span style="color: white; font-size: 24px;">✓</span>
+                    </div>
+                    <h3 id="popup-success-title" style="margin: 0 0 10px; color: #28a745;">Form Submitted!</h3>
+                    <p id="popup-success-message" style="margin: 0 0 20px; color: #666;">Your form has been submitted successfully.</p>
+                    <button onclick="window.closeUniversalPopup()" style="background: #7d2049; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">Close</button>
+                </div>
+                <div id="popup-error" style="display: none;">
+                    <div style="width: 50px; height: 50px; background: #dc3545; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <span style="color: white; font-size: 24px;">✕</span>
+                    </div>
+                    <h3 style="margin: 0 0 10px; color: #dc3545;">Submission Failed</h3>
+                    <p id="popup-error-message" style="margin: 0 0 20px; color: #666;">There was an error submitting your form.</p>
+                    <button onclick="window.closeUniversalPopup()" style="background: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">Close</button>
+                </div>
+            </div>
+        </div>
+        <style>
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        </style>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', popupHTML);
+    console.log('✅ Popup created successfully');
+}
+
+// Create popup as soon as possible
+if (document.body) {
+    createUniversalPopup();
+} else {
+    // If body doesn't exist yet, wait for it
+    document.addEventListener('DOMContentLoaded', createUniversalPopup);
+}
+
+// ============================================= //
+// STEP 3: FILE UPLOAD HELPER
+// ============================================= //
+
+async function uploadFile(file) {
+    console.log('📤 Uploading file:', file.name);
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = (e) => {
+            const data = e.target.result.split(",");
+            const obj = {
+                fileName: file.name,
+                mimeType: data[0].match(/:([^;]+)/)[1],
+                data: data[1]
+            };
+            console.log('✅ File processed:', file.name);
+            resolve(obj);
+        };
+        fr.onerror = (error) => {
+            console.error('❌ FileReader error:', error);
+            reject(error);
+        };
+        fr.readAsDataURL(file);
+    });
+}
+
+// ============================================= //
+// STEP 4: DATALIST VALIDATION
+// ============================================= //
+
+function initializeDatalistValidation() {
+    console.log('🔍 Initializing datalist validation...');
+    const inputs = document.querySelectorAll('input[list]');
+    
+    if (inputs.length === 0) {
+        console.log('ℹ️ No datalist inputs found');
+        return;
+    }
+    
+    inputs.forEach(input => {
+        const datalistId = input.getAttribute('list');
+        const datalist = document.getElementById(datalistId);
+        
+        if (!datalist) return;
+        
+        const validOptions = Array.from(datalist.options).map(option => option.value);
+        const messageElement = input.parentElement?.querySelector('.validation-message');
+        
+        function showMessage(show) {
+            if (messageElement) {
+                messageElement.style.display = show ? 'block' : 'none';
+            }
+        }
+        
+        input.addEventListener('blur', function() {
+            if (this.value && !validOptions.includes(this.value)) {
+                showMessage(true);
+                this.value = '';
+            } else {
+                showMessage(false);
+            }
+        });
+        
+        input.addEventListener('input', function() {
+            if (this.value && validOptions.includes(this.value)) {
+                showMessage(false);
+            }
+        });
+        
+        const form = input.form;
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                if (input.value && !validOptions.includes(input.value)) {
+                    e.preventDefault();
+                    showMessage(true);
+                    input.value = '';
+                    input.focus();
+                }
+            });
+        }
+    });
+    
+    console.log('✅ Datalist validation initialized');
+}
+
+// ============================================= //
+// STEP 5: CAMPUS FEEDBACK FORM
+// ============================================= //
+
+function initializeCampusFeedbackForm() {
+    console.log('💬 Initializing Campus Feedback Form...');
+    
+    const form = document.getElementById("form");
+    const submitButton = document.getElementById("submit-button");
+    const messageDiv = document.getElementById("message");
+    
+    console.log('Form elements:', { form: !!form, submitButton: !!submitButton, messageDiv: !!messageDiv });
+    
+    if (!form || !submitButton || !messageDiv) {
+        console.error('❌ Campus Feedback form elements not found');
+        return;
+    }
+    
+    createUniversalPopup();
+    
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        console.log('🚀 Campus feedback submission started...');
+        
+        window.showWaitingPopup();
+        
+        try {
+            const formData = new FormData(this);
+            const formDataObj = { form_type: 'campus-club-space-feedback' };
+            
+ for (let [key, value] of formData.entries()) {
+    formDataObj[key] = value;
+}
+
+// Generate confirmation number BEFORE sending
+const clubName = formDataObj.Student_Organization || formDataObj.Organization_Name || 'UNKNOWN';
+const confNum = window.generateFrontendConfirmationNumber(clubName, formDataObj.form_type);
+formDataObj.Confirmation_Number = confNum;
+
+console.log('📦 Form data prepared:', formDataObj);
+console.log('🔢 Confirmation number:', confNum);
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbxbYqtAw_JLJlr3A1FRqjrqTgn3smieFMQhN9fryvjL1jsV3XiyaZTC-wrV9lireI2jiw/exec";
+
+            console.log('📡 Sending to backend...');
+            const response = await fetch(scriptURL, {
+                redirect: "follow",
+                method: "POST",
+                body: JSON.stringify(formDataObj),
+                headers: { "Content-Type": "text/plain;charset=utf-8" }
+            });
+            
+            console.log('📥 Response received');
+            const data = await response.json();
+            console.log('📊 Response data:', data);
+            
+if (data.status === "success") {
+    // Confirmation number already generated and added to formDataObj
+    
+    let formTypeName = "Form";
+    if (formDataObj.form_type === 'target-order') formTypeName = "Target Order";
+    else if (formDataObj.form_type === 'amazon-order') formTypeName = "Amazon Order";
+    else if (formDataObj.form_type === 'document-submission') formTypeName = "Documents";
+    else if (formDataObj.form_type === 'campus-club-space-feedback') formTypeName = "Feedback";
+    
+    window.showSuccessPopup(`${formTypeName} Submitted!`, `
+        <div style="background: #d4edda; border: 2px solid #28a745; border-radius: 8px; padding: 15px; margin: 15px 0;">
+            <div style="font-size: 14px; color: #155724;">CONFIRMATION NUMBER</div>
+            <div style="font-size: 20px; font-weight: bold; color: #155724; letter-spacing: 1px;">${confNum}</div>
+            <div style="font-size: 12px; color: #155724; margin-top: 5px;">Save this number</div>
+        </div>
+        <p>Your submission has been recorded.</p>
+    `);
+    
+    form.reset();
+    if (typeof fileNameDisplay !== 'undefined' && fileNameDisplay) fileNameDisplay.textContent = "No file selected";
+    if (typeof fileInputs !== 'undefined') {
+        fileInputs.forEach(item => {
+            const display = document.getElementById(item.display);
+            if (display) display.textContent = "No file selected";
+        });
+    }
+} else {
+                throw new Error(data.message || "Submission failed");
+            }
+        } catch (error) {
+            console.error('❌ Error:', error);
+            window.showErrorPopup("Error: " + error.message);
+        }
+    });
+    
+    console.log('✅ Campus Feedback Form initialized successfully');
+}
+
+// ============================================= //
+// STEP 6: TARGET ORDER FORM
+// ============================================= //
+
+function initializeTargetForm() {
+    console.log('🎯 Initializing Target Order Form...');
+    
+    const form = document.getElementById("form");
+    const submitButton = document.getElementById("submit-button");
+    const messageDiv = document.getElementById("message");
+    const fileInput = document.getElementById("fileInput");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    
+    console.log('Form elements:', { form: !!form, submitButton: !!submitButton, messageDiv: !!messageDiv });
+    
+    if (!form || !submitButton || !messageDiv) {
+        console.error('❌ Target form elements not found');
+        return;
+    }
+    
+    createUniversalPopup();
+    
+    if (fileInput && fileNameDisplay) {
+        fileInput.addEventListener("change", function() {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.textContent = this.files[0].name;
+            } else {
+                fileNameDisplay.textContent = "No file selected";
+            }
+        });
+    }
+    
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        console.log('🚀 Target form submission started...');
+        
+        window.showWaitingPopup();
+        
+        try {
+            const formData = new FormData(this);
+            const formDataObj = { form_type: 'target-order' };
+            
+for (let [key, value] of formData.entries()) {
+    formDataObj[key] = value;
+}
+
+// Generate confirmation number BEFORE sending
+const clubName = formDataObj.Student_Organization || formDataObj.Organization_Name || 'UNKNOWN';
+const confNum = window.generateFrontendConfirmationNumber(clubName, formDataObj.form_type);
+formDataObj.Confirmation_Number = confNum;
+
+console.log('📦 Form data prepared');
+console.log('🔢 Confirmation number:', confNum);
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbxbYqtAw_JLJlr3A1FRqjrqTgn3smieFMQhN9fryvjL1jsV3XiyaZTC-wrV9lireI2jiw/exec";
+
+console.log('📡 Sending to backend...');
+            const response = await fetch(scriptURL, {
+                redirect: "follow",
+                method: "POST",
+                body: JSON.stringify(formDataObj),
+                headers: { "Content-Type": "text/plain;charset=utf-8" }
+            });
+            
+            console.log('📥 Response received');
+            const data = await response.json();
+            console.log('📊 Response data:', data);
+            
+if (data.status === "success") {
+    
+    
+    let formTypeName = "Form";
+    if (formDataObj.form_type === 'target-order') formTypeName = "Target Order";
+    else if (formDataObj.form_type === 'amazon-order') formTypeName = "Amazon Order";
+    else if (formDataObj.form_type === 'document-submission') formTypeName = "Documents";
+    else if (formDataObj.form_type === 'campus-club-space-feedback') formTypeName = "Feedback";
+    
+    window.showSuccessPopup(`${formTypeName} Submitted!`, `
+        <div style="background: #d4edda; border: 2px solid #28a745; border-radius: 8px; padding: 15px; margin: 15px 0;">
+            <div style="font-size: 14px; color: #155724;">CONFIRMATION NUMBER</div>
+            <div style="font-size: 20px; font-weight: bold; color: #155724; letter-spacing: 1px;">${confNum}</div>
+            <div style="font-size: 12px; color: #155724; margin-top: 5px;">Save this number</div>
+        </div>
+        <p>Your submission has been recorded.</p>
+    `);
+    
+    form.reset();
+    
+    // Reset quantity counter for Target forms
+    const quantityInputs = document.querySelectorAll('input[type="number"][name*="Quantity"]');
+    quantityInputs.forEach(input => {
+        input.value = '0';
+    });
+    const remainingSpan = document.getElementById('remaining-count');
+    if (remainingSpan) remainingSpan.textContent = '10';
+    
+    if (typeof fileNameDisplay !== 'undefined' && fileNameDisplay) fileNameDisplay.textContent = "No file selected";
+    if (typeof fileInputs !== 'undefined') {
+        fileInputs.forEach(item => {
+            const display = document.getElementById(item.display);
+            if (display) display.textContent = "No file selected";
+        });
+    }
+} else {
+                throw new Error(data.message || "Submission failed");
+            }
+        } catch (error) {
+            console.error('❌ Error:', error);
+            window.showErrorPopup("Error: " + error.message);
+        }
+    });
+    
+    console.log('✅ Target Order Form initialized successfully');
+}
+
+// ============================================= //
+// STEP 7: DOCUMENT SUBMISSION FORM
+// ============================================= //
+
+function initializeDocumentForm() {
+    console.log('📄 Initializing Document Submission Form...');
+    
+    const form = document.getElementById("documentForm");
+    const submitButton = document.getElementById("submit-button");
+    const messageDiv = document.getElementById("message");
+    
+    console.log('Form elements:', { form: !!form, submitButton: !!submitButton, messageDiv: !!messageDiv });
+    
+    if (!form || !submitButton || !messageDiv) {
+        console.error('❌ Document form elements not found');
+        return;
+    }
+    
+    createUniversalPopup();
+    
+    const fileInputs = [
+        {input: 'nonPOInput', display: 'nonPODisplay'},
+        {input: 'eventFlyerInput', display: 'eventFlyerDisplay'},
+        {input: 'signInInput', display: 'signInDisplay'},
+        {input: 'invoiceInput', display: 'invoiceDisplay'}
+    ];
+    
+    fileInputs.forEach(item => {
+        const fileInput = document.getElementById(item.input);
+        const fileNameDisplay = document.getElementById(item.display);
+        
+        if (fileInput && fileNameDisplay) {
+            fileInput.addEventListener("change", function() {
+                if (this.files && this.files.length > 0) {
+                    fileNameDisplay.textContent = this.files[0].name;
+                } else {
+                    fileNameDisplay.textContent = "No file selected";
+                }
+            });
+        }
+    });
+    
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        console.log('🚀 Document form submission started...');
+        
+        window.showWaitingPopup();
+        
+        try {
+            const formData = new FormData(this);
+            const formDataObj = { form_type: 'document-submission' };
+            
+for (let [key, value] of formData.entries()) {
+    formDataObj[key] = value;
+}
+
+// Generate confirmation number BEFORE file processing
+const clubName = formDataObj.Student_Organization || formDataObj.Organization_Name || 'UNKNOWN';
+const confNum = window.generateFrontendConfirmationNumber(clubName, formDataObj.form_type);
+formDataObj.Confirmation_Number = confNum;
+
+console.log('📦 Form data prepared');
+console.log('🔢 Confirmation number:', confNum);
+
+const fileObjects = {};
+
+            for (const item of fileInputs) {
+                const fileInput = document.getElementById(item.input);
+                if (fileInput && fileInput.files.length > 0) {
+                    console.log('📁 Processing file:', fileInput.files[0].name);
+                    const fileObj = await uploadFile(fileInput.files[0]);
+                    const inputName = fileInput.getAttribute('name');
+                    fileObjects[inputName] = fileObj;
+                }
+            }
+            
+            if (Object.keys(fileObjects).length > 0) {
+                formDataObj.fileData = fileObjects;
+                console.log('✅ Files processed:', Object.keys(fileObjects).length);
+            }
+            
+            const scriptURL = "https://script.google.com/macros/s/AKfycbxbYqtAw_JLJlr3A1FRqjrqTgn3smieFMQhN9fryvjL1jsV3XiyaZTC-wrV9lireI2jiw/exec";
+            
+            console.log('📡 Sending to backend...');
+            const response = await fetch(scriptURL, {
+                redirect: "follow",
+                method: "POST",
+                body: JSON.stringify(formDataObj),
+                headers: { "Content-Type": "text/plain;charset=utf-8" }
+            });
+            
+            console.log('📥 Response received');
+            const data = await response.json();
+            console.log('📊 Response data:', data);
+            
+if (data.status === "success") {
+ 
+    
+    let formTypeName = "Form";
+    if (formDataObj.form_type === 'target-order') formTypeName = "Target Order";
+    else if (formDataObj.form_type === 'amazon-order') formTypeName = "Amazon Order";
+    else if (formDataObj.form_type === 'document-submission') formTypeName = "Documents";
+    else if (formDataObj.form_type === 'campus-club-space-feedback') formTypeName = "Feedback";
+    
+    window.showSuccessPopup(`${formTypeName} Submitted!`, `
+        <div style="background: #d4edda; border: 2px solid #28a745; border-radius: 8px; padding: 15px; margin: 15px 0;">
+            <div style="font-size: 14px; color: #155724;">CONFIRMATION NUMBER</div>
+            <div style="font-size: 20px; font-weight: bold; color: #155724; letter-spacing: 1px;">${confNum}</div>
+            <div style="font-size: 12px; color: #155724; margin-top: 5px;">Save this number</div>
+        </div>
+        <p>Your submission has been recorded.</p>
+    `);
+    
+    form.reset();
+    if (typeof fileNameDisplay !== 'undefined' && fileNameDisplay) fileNameDisplay.textContent = "No file selected";
+    if (typeof fileInputs !== 'undefined') {
+        fileInputs.forEach(item => {
+            const display = document.getElementById(item.display);
+            if (display) display.textContent = "No file selected";
+        });
+    }
+} else {
+                throw new Error(data.message || "Submission failed");
+            }
+        } catch (error) {
+            console.error('❌ Error:', error);
+            window.showErrorPopup("Error: " + error.message);
+        }
+    });
+    
+    console.log('✅ Document Submission Form initialized successfully');
+}
+
+// ============================================= //
+// STEP 8: AMAZON ORDER FORM
+// ============================================= //
+
+function initializeAmazonForm() {
+    console.log('🛒 Initializing Amazon Order Form...');
+    
+    const form = document.getElementById("form");
+    const submitButton = document.getElementById("submit-button");
+    const messageDiv = document.getElementById("message");
+    
+    console.log('Form elements:', { form: !!form, submitButton: !!submitButton, messageDiv: !!messageDiv });
+    
+    if (!form || !submitButton || !messageDiv) {
+        console.error('❌ Amazon form elements not found');
+        return;
+    }
+    
+    createUniversalPopup();
+    
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        console.log('🚀 Amazon form submission started...');
+        
+        window.showWaitingPopup();
+        
+        try {
+            const formData = new FormData(this);
+            const formDataObj = { form_type: 'amazon-order' };
+            
+  for (let [key, value] of formData.entries()) {
+    formDataObj[key] = value;
+}
+
+// Generate confirmation number BEFORE sending
+const clubName = formDataObj.Student_Organization || formDataObj.Organization_Name || 'UNKNOWN';
+const confNum = window.generateFrontendConfirmationNumber(clubName, formDataObj.form_type);
+formDataObj.Confirmation_Number = confNum;
+
+console.log('📦 Form data prepared');
+console.log('🔢 Confirmation number:', confNum);
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbxbYqtAw_JLJlr3A1FRqjrqTgn3smieFMQhN9fryvjL1jsV3XiyaZTC-wrV9lireI2jiw/exec";
+
+console.log('📡 Sending to backend...');
+            const response = await fetch(scriptURL, {
+                redirect: "follow",
+                method: "POST",
+                body: JSON.stringify(formDataObj),
+                headers: { "Content-Type": "text/plain;charset=utf-8" }
+            });
+            
+            console.log('📥 Response received');
+            const data = await response.json();
+            console.log('📊 Response data:', data);
+            
+if (data.status === "success") {
+
+    
+    let formTypeName = "Form";
+    if (formDataObj.form_type === 'target-order') formTypeName = "Target Order";
+    else if (formDataObj.form_type === 'amazon-order') formTypeName = "Amazon Order";
+    else if (formDataObj.form_type === 'document-submission') formTypeName = "Documents";
+    else if (formDataObj.form_type === 'campus-club-space-feedback') formTypeName = "Feedback";
+    
+    window.showSuccessPopup(`${formTypeName} Submitted!`, `
+        <div style="background: #d4edda; border: 2px solid #28a745; border-radius: 8px; padding: 15px; margin: 15px 0;">
+            <div style="font-size: 14px; color: #155724;">CONFIRMATION NUMBER</div>
+            <div style="font-size: 20px; font-weight: bold; color: #155724; letter-spacing: 1px;">${confNum}</div>
+            <div style="font-size: 12px; color: #155724; margin-top: 5px;">Save this number</div>
+        </div>
+        <p>Your submission has been recorded.</p>
+    `);
+    
+    form.reset();
+    if (typeof fileNameDisplay !== 'undefined' && fileNameDisplay) fileNameDisplay.textContent = "No file selected";
+    if (typeof fileInputs !== 'undefined') {
+        fileInputs.forEach(item => {
+            const display = document.getElementById(item.display);
+            if (display) display.textContent = "No file selected";
+        });
+    }
+} else {
+                throw new Error(data.message || "Submission failed");
+            }
+        } catch (error) {
+            console.error('❌ Error:', error);
+            window.showErrorPopup("Error: " + error.message);
+        }
+    });
+    
+    console.log('✅ Amazon Order Form initialized successfully');
+}
+
+// ============================================= //
+// STEP 9: QUANTITY COUNTER (Target Forms Only)
+// ============================================= //
+
+function initializeQuantityCounter() {
+    // Check if this is a Target form by looking for quantity inputs
+    const quantityInputs = document.querySelectorAll('input[type="number"][name*="Quantity"]');
+    if (quantityInputs.length === 0) {
+        console.log('ℹ️ No quantity inputs found - skipping counter');
+        return;
+    }
+    
+    console.log('🔢 Initializing quantity counter...');
+    
+    const MAX_TOTAL_ITEMS = 10;
+    
+    function calculateTotal() {
+        let total = 0;
+        quantityInputs.forEach(input => {
+            total += parseInt(input.value) || 0;
+        });
+        return total;
+    }
+    
+    function updateCounter() {
+        const total = calculateTotal();
+        const remaining = MAX_TOTAL_ITEMS - total;
+        const remainingSpan = document.getElementById('remaining-count');
+        const counterDiv = document.getElementById('quantity-counter');
+        
+        if (remainingSpan && counterDiv) {
+            const counterInner = counterDiv.firstElementChild;
+            remainingSpan.textContent = remaining;
+            
+            if (counterInner) {
+                if (remaining < 0) {
+                    remainingSpan.style.color = '#dc3545';
+                    counterInner.style.borderColor = '#dc3545';
+                    counterInner.style.background = '#ffe6e6';
+                } else if (remaining <= 2) {
+                    remainingSpan.style.color = '#ffc107';
+                    counterInner.style.borderColor = '#ffc107';
+                    counterInner.style.background = '#fff9e6';
+                } else {
+                    remainingSpan.style.color = '#28a745';
+                    counterInner.style.borderColor = '#28a745';
+                    counterInner.style.background = '#f8f9fa';
+                }
+            }
+        }
+    }
+    
+    function showWarning(message) {
+        const existingWarning = document.getElementById('quantity-warning');
+        if (existingWarning) existingWarning.remove();
+        
+        const warning = document.createElement('div');
+        warning.id = 'quantity-warning';
+        warning.style.cssText = 'background: #ffe6e6; border: 2px solid #dc3545; border-radius: 8px; padding: 10px; margin: 10px 0; color: #dc3545; text-align: center; font-weight: bold;';
+        warning.textContent = message;
+        
+        const counterDiv = document.getElementById('quantity-counter');
+        if (counterDiv && counterDiv.parentNode) {
+            counterDiv.parentNode.insertBefore(warning, counterDiv.nextSibling);
+        }
+        
+        setTimeout(() => {
+            if (warning && warning.parentNode) warning.remove();
+        }, 3000);
+    }
+    
+    function enforceLimit(changedInput) {
+        const total = calculateTotal();
+        if (total > MAX_TOTAL_ITEMS) {
+            const excess = total - MAX_TOTAL_ITEMS;
+            const currentValue = parseInt(changedInput.value) || 0;
+            const newValue = Math.max(0, currentValue - excess);
+            changedInput.value = newValue;
+            showWarning(`Maximum ${MAX_TOTAL_ITEMS} items allowed. Quantity adjusted.`);
+        }
+        updateCounter();
+    }
+    
+    function setupAutoFill(urlInputName, quantityInputName) {
+        const urlInput = document.querySelector(`input[name="${urlInputName}"]`);
+        const quantityInput = document.querySelector(`input[name="${quantityInputName}"]`);
+        
+        if (urlInput && quantityInput) {
+            urlInput.addEventListener('input', function() {
+                if (this.value.trim() !== '' && (quantityInput.value === '' || quantityInput.value === '0')) {
+                    quantityInput.value = '1';
+                    updateCounter();
+                } else if (this.value.trim() === '') {
+                    quantityInput.value = '0';
+                    updateCounter();
+                }
+            });
+        }
+    }
+    
+    const counterDisplay = document.createElement('div');
+    counterDisplay.id = 'quantity-counter';
+    counterDisplay.innerHTML = `
+        <div style="background: #f8f9fa; border: 2px solid #28a745; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
+            <strong style="color: #28a745; font-size: 18px;">Items Remaining: <span id="remaining-count">10</span>/10</strong>
+            <div style="color: #666; font-size: 14px; margin-top: 5px;">Total items you can request</div>
+        </div>
+    `;
+    
+    const counterContainer = document.getElementById('quantity-counter-container');
+    if (counterContainer) {
+        counterContainer.appendChild(counterDisplay);
+        console.log('✅ Counter added to container');
+    } else {
+        const itemsHeading = document.querySelector('h3');
+        if (itemsHeading && itemsHeading.textContent.includes('Items to Order')) {
+            itemsHeading.parentNode.insertBefore(counterDisplay, itemsHeading.nextSibling);
+            console.log('✅ Counter added after heading');
+        }
+    }
+    
+    quantityInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            enforceLimit(this);
+        });
+    });
+    
+    setupAutoFill('First_Item_Url', 'First_Item_Quantity');
+    setupAutoFill('Second_Item_Url', 'Second_Item_Quantity');
+    setupAutoFill('Third_Item_Url', 'Third_Item_Quantity');
+    setupAutoFill('Fourth_Item_Url', 'Fourth_Item_Quantity');
+    setupAutoFill('Fifth_Item_Url', 'Fifth_Item_Quantity');
+    setupAutoFill('Sixth_Item_Url', 'Sixth_Item_Quantity');
+    setupAutoFill('Seventh_Item_Url', 'Seventh_Item_Quantity');
+    setupAutoFill('Eighth_Item_Url', 'Eighth_Item_Quantity');
+    setupAutoFill('Ninth_Item_Url', 'Ninth_Item_Quantity');
+    setupAutoFill('Tenth_Item_Url', 'Tenth_Item_Quantity');
+    
+    updateCounter();
+    console.log('✅ Quantity counter initialized');
+}
+
+// ============================================= //
+// STEP 10: FORM DETECTION AND INITIALIZATION
+// ============================================= //
+
+function detectAndInitializeForms() {
+    console.log('🔍 Detecting form type by page elements...');
+    
+    let formDetected = false;
+    
+    // Check for page headers to identify form type
+    const headers = document.querySelectorAll('h1, h2, h3');
+    let pageTitle = '';
+    
+    headers.forEach(header => {
+        const text = header.textContent.toLowerCase();
+        if (text.includes('amazon') || text.includes('target') || text.includes('document') || text.includes('feedback')) {
+            pageTitle = text;
+            console.log('📋 Found page header:', header.textContent);
+        }
+    });
+    
+    // Method 1: Check for specific form header text
+    const headerTitle = document.querySelector('.header-title, h1, h2');
+    const headerText = headerTitle ? headerTitle.textContent.toLowerCase() : '';
+    
+    console.log('📝 Page title text:', headerText);
+    console.log('📝 Full page title:', pageTitle);
+    
+    // AMAZON ORDER FORM
+    if (headerText.includes('amazon') || pageTitle.includes('amazon')) {
+        console.log('✅ Amazon Order Form detected via header');
+        initializeAmazonForm();
+        formDetected = true;
+    }
+    
+    // TARGET ORDER FORM
+    else if (headerText.includes('target') || pageTitle.includes('target')) {
+        console.log('✅ Target Order Form detected via header');
+        initializeTargetForm();
+        initializeQuantityCounter();
+        formDetected = true;
+    }
+    
+    // DOCUMENT SUBMISSION FORM
+    else if (headerText.includes('document') || pageTitle.includes('document') || 
+             headerText.includes('post') || pageTitle.includes('post') ||
+             headerText.includes('submission') || pageTitle.includes('submission') ||
+             headerText.includes('event') || pageTitle.includes('event')) {
+        console.log('✅ Document Submission Form detected via header');
+        initializeDocumentForm();
+        formDetected = true;
+    }
+    
+    // CAMPUS FEEDBACK FORM
+    else if (headerText.includes('feedback') || pageTitle.includes('feedback') || 
+             headerText.includes('campus') || pageTitle.includes('campus')) {
+        console.log('✅ Campus Feedback Form detected via header');
+        initializeCampusFeedbackForm();
+        formDetected = true;
+    }
+    
+    // Fallback: Check by form ID
+    else {
+        console.log('⚠️ No form detected by header, checking form elements...');
+        
+        if (document.getElementById('form')) {
+            console.log('📝 Found form with id="form"');
+            
+            // Check for quantity inputs (Target form)
+            if (document.querySelector('input[name*="Quantity"]')) {
+                console.log('✅ Target Order Form detected via quantity inputs');
+                initializeTargetForm();
+                initializeQuantityCounter();
+                formDetected = true;
+            }
+            // Check for wishlist input (Amazon form)
+            else if (document.querySelector('input[name*="Wishlist"]') || 
+                     document.querySelector('input[name*="wishlist"]')) {
+                console.log('✅ Amazon Order Form detected via wishlist input');
+                initializeAmazonForm();
+                formDetected = true;
+            }
+            // Default to generic form
+            else {
+                console.log('✅ Generic form detected');
+                initializeAmazonForm(); // Use Amazon as default simple form
+                formDetected = true;
+            }
+        }
+        
+        // Check for documentForm (Document submission)
+        if (document.getElementById('documentForm')) {
+            console.log('✅ Document Submission Form detected via documentForm id');
+            initializeDocumentForm();
+            formDetected = true;
+        }
+    }
+    
+    if (formDetected) {
+        window.formsInitialized = true;
+        console.log('✅ Form initialization complete');
+    } else {
+        console.log('ℹ️ No form detected on this page - may be a navigation page');
+    }
+}
+
+// ============================================= //
+// STEP 11: ADDITIONAL PAGE FEATURES
+// ============================================= //
+
+function initializePageFeatures() {
+    console.log('🎨 Initializing page features...');
+    
+    // Card click handlers
+    const cards = document.querySelectorAll('.action-card');
+    cards.forEach(card => {
+        if (!card.hasAttribute('tabindex')) {
+            card.setAttribute('tabindex', '0');
+        }
+        card.setAttribute('role', 'button');
+        
+        card.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'A' && !e.target.closest('.card-action')) {
+                const link = card.querySelector('.card-action');
+                if (link && link.href) {
+                    window.location.href = link.href;
+                }
+            }
+        });
+        
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.click();
+            }
+        });
+    });
+    
+    // Update current month
+    const monthElement = document.getElementById('currentMonth');
+    if (monthElement) {
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        monthElement.textContent = months[new Date().getMonth()];
+    }
+    
+    // Smooth scroll for internal links
+    const internalLinks = document.querySelectorAll('a[href^="#"]');
+    internalLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const targetId = link.getAttribute('href').substring(1);
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                e.preventDefault();
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Interactive checklist
+    const checkboxes = document.querySelectorAll('.checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentText = checkbox.textContent;
+            if (currentText === '☐') {
+                checkbox.textContent = '✅';
+                checkbox.style.color = '#28a745';
+                const item = checkbox.closest('.checklist-item');
+                if (item) {
+                    item.style.background = 'rgba(40, 167, 69, 0.15)';
+                    item.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        if (item) item.style.transform = 'scale(1)';
+                    }, 200);
+                }
+            } else {
+                checkbox.textContent = '☐';
+                checkbox.style.color = '#28a745';
+                const item = checkbox.closest('.checklist-item');
+                if (item) {
+                    item.style.background = 'rgba(248, 249, 250, 0.8)';
+                }
+            }
+        });
+    });
+    
+    console.log('✅ Page features initialized');
+}
+
+// ============================================= //
+// STEP 12: GLOBAL UTILITY FUNCTIONS
+// ============================================= //
+
+window.scrollToQuickLinks = function() {
+    const quickLinksSection = document.querySelector('.quick-access');
+    if (quickLinksSection) {
+        quickLinksSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+window.getCurrentDate = function() {
+    return new Date().toISOString().split('T')[0];
+};
+
+window.formatDate = function(dateString) {
+    try {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'Invalid Date';
+        return date.toLocaleDateString('en-US', options);
+    } catch (error) {
+        return 'Invalid Date';
+    }
+};
+
+window.smoothScrollTo = function(elementId) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+window.highlightElement = function(selector, duration = 3000) {
+    const element = document.querySelector(selector);
+    if (element) {
+        element.classList.add('highlight-temporary');
+        setTimeout(() => {
+            if (element && element.classList) {
+                element.classList.remove('highlight-temporary');
+            }
+        }, duration);
+    }
+};
+
+window.printPage = function() {
+    window.print();
+};
+
+// ============================================= //
+// STEP 13: MASTER INITIALIZATION SYSTEM
+// (Multiple fallback methods to ensure loading)
+// ============================================= //
+
+function initializeAllSystems() {
+    console.log('🚀 MASTER INITIALIZATION STARTED');
+    console.log('📍 Current URL:', window.location.href);
+    console.log('📍 Document ready state:', document.readyState);
+    
+    // Create popup first (critical for form submissions)
+    createUniversalPopup();
+    
+    // Initialize datalist validation
+    initializeDatalistValidation();
+    
+    // Detect and initialize forms
+    detectAndInitializeForms();
+    
+    // Initialize page features
+    initializePageFeatures();
+    
+    console.log('✅ MASTER INITIALIZATION COMPLETE');
+}
+
+// Method 1: If DOM is already loaded, initialize immediately
+if (document.readyState === 'loading') {
+    console.log('⏳ DOM still loading, waiting for DOMContentLoaded...');
+    document.addEventListener('DOMContentLoaded', initializeAllSystems);
+} else {
+    console.log('✅ DOM already loaded, initializing immediately...');
+    initializeAllSystems();
+}
+
+// Method 2: Backup initialization on full page load
+window.addEventListener('load', function() {
+    if (!window.formsInitialized) {
+        console.log('⚠️ BACKUP INITIALIZATION TRIGGERED');
+        initializeAllSystems();
+    }
+});
+
+// Method 3: Emergency fallback after 1 second
+setTimeout(function() {
+    if (!window.formsInitialized) {
+        console.log('🚨 EMERGENCY FALLBACK TRIGGERED');
+        initializeAllSystems();
+    }
+}, 1000);
+
+// ============================================= //
+// STEP 14: CONSOLE WELCOME MESSAGE
+// ============================================= //
+
+console.log('%c🎉 Brooklyn College Central Depository Website', 'color: #7d2049; font-size: 16px; font-weight: bold;');
+console.log('%c✅ Form submission system loaded and ready!', 'color: #10b981; font-size: 14px;');
+console.log('%c📁 File upload system operational', 'color: #7d2049; font-size: 12px;');
+console.log('%c🔢 Quantity counter system ready', 'color: #c2a238; font-size: 12px;');
+console.log('%c⚡ Optimized for fast loading on ALL devices', 'color: #0ea5e9; font-size: 12px; font-weight: bold;');
+console.log('%c🔒 Works with or without cookies', 'color: #10b981; font-size: 12px; font-weight: bold;');
+
+</script>
